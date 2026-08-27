@@ -1,67 +1,52 @@
-# Parrilla 170 — Sistema de Chamada de Pedidos v1.0
+# Parrilla 170 — Sistema de Chamada de Pedidos v1.2 (Firebase)
 
-Sistema web com duas telas:
+Versão com sincronização em tempo real pelo **Firebase Cloud Firestore**.
 
-- `/admin` — painel do notebook para cadastrar, chamar, chamar novamente e marcar como entregue.
-- `/tv` — painel público em tela cheia com pedido atual, últimos chamados e já entregues.
+## Telas
 
-## 1. Criar o Supabase
+- `/admin` — notebook: adiciona pedido, chama, chama novamente e marca como entregue.
+- `/tv` — TV: mostra o pedido atual, últimos chamados, já entregues e toca o aviso.
 
-1. Crie um projeto no Supabase.
-2. Abra **SQL Editor**.
-3. Cole e execute todo o conteúdo de `supabase.sql`.
-4. Em **Project Settings > API**, copie:
-   - Project URL
-   - anon / public key
+## O que mudou na v1.2
 
-> A política SQL deste v1.0 é propositalmente simples para protótipo/local. Para uso público em produção, recomenda-se adicionar autenticação ao `/admin` e restringir writes.
+- Removido Supabase.
+- Adicionado Firebase / Cloud Firestore.
+- Atualização em tempo real usando `onSnapshot`.
+- TV recebe novas chamadas imediatamente, sem polling.
+- Mantido modo demonstração se o Firebase ainda não estiver configurado.
+- Som da TV exige um clique inicial em **ATIVAR SOM DA TV**, por regra do navegador.
 
-## 2. Rodar localmente
+## Variáveis usadas na Vercel
 
-```bash
-npm install
-cp .env.example .env.local
-```
-
-Preencha `.env.local`:
+Copie os valores da configuração Web do seu projeto Firebase:
 
 ```env
-VITE_SUPABASE_URL=https://xxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=xxxx
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
 ```
 
-Depois:
+## Configuração do Firestore
 
-```bash
-npm run dev
-```
+Crie um banco **Cloud Firestore** no Firebase.
 
-## 3. Subir no GitHub + Vercel
+Para o primeiro teste, use as regras que estão no arquivo `firestore.rules`.
 
-1. Crie um repositório no GitHub e envie todos os arquivos desta pasta.
-2. Importe o repositório na Vercel.
-3. Em **Settings > Environment Variables**, adicione:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-4. Faça o deploy.
+> Essas regras deixam a coleção `orders` aberta para leitura/escrita. É adequado apenas para a primeira versão/protótipo. Depois podemos proteger o painel administrativo com autenticação ou PIN e fechar as regras.
 
-As URLs serão:
+## Deploy no GitHub + Vercel
 
-- `https://seu-dominio.vercel.app/admin`
-- `https://seu-dominio.vercel.app/tv`
+1. Suba todo o conteúdo desta pasta no repositório GitHub.
+2. Importe/atualize o projeto na Vercel.
+3. Cadastre as seis variáveis `VITE_FIREBASE_*` em **Settings > Environment Variables**.
+4. Faça um novo deploy.
+5. Abra `/tv` na TV e `/admin` no notebook.
+6. Na TV, clique uma vez em **ATIVAR SOM DA TV**.
+7. No admin, adicione um pedido e clique em **CHAMAR**.
 
-## Como usar
+## Teste sem Firebase
 
-1. Abra `/tv` na TV.
-2. Clique uma vez em **ATIVAR SOM DA TV** (exigência dos navegadores para permitir áudio).
-3. Coloque a TV em tela cheia.
-4. Abra `/admin` no notebook.
-5. Digite o número do pedido (000–999) e clique **Adicionar**.
-6. Quando estiver pronto, clique **Chamar**.
-7. A TV mostra o número e toca o aviso.
-8. Use **Chamar novamente** se necessário.
-9. Após retirada, clique **Entregue**.
-
-## Modo demonstração
-
-Se as variáveis do Supabase não estiverem configuradas, o sistema funciona localmente no navegador usando `localStorage`. Neste modo, `/admin` e `/tv` em aparelhos diferentes **não sincronizam**.
+Sem as variáveis, o sistema entra em modo demonstração usando `localStorage`. Admin e TV só sincronizam nesse modo se estiverem no mesmo navegador/computador. Para aparelhos diferentes, configure o Firebase.

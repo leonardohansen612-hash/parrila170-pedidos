@@ -1,0 +1,12 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // V1.2 - protótipo do sistema Parrilla 170.
+    // Permite leitura e escrita sem login para facilitar o primeiro teste.
+    // Depois podemos proteger o /admin com autenticação/PIN e restringir estas regras.
+    match /orders/{orderId} {
+      allow read, write: if true;
+    }
+  }
+}
