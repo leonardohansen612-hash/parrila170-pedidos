@@ -1,52 +1,43 @@
-# Parrilla 170 — Sistema de Chamada de Pedidos v1.2 (Firebase)
+# Parrilla 170 • Sistema de Pedidos V1
 
-Versão com sincronização em tempo real pelo **Firebase Cloud Firestore**.
+Projeto responsivo para:
 
-## Telas
+- Notebook / Caixa: painel em colunas (novo → preparo → pronto → entregue)
+- Garçom: lançamento rápido pelo celular
+- Cliente: pedido direto via QR Code / link da mesa
 
-- `/admin` — notebook: adiciona pedido, chama, chama novamente e marca como entregue.
-- `/tv` — TV: mostra o pedido atual, últimos chamados, já entregues e toca o aviso.
+## Rodar localmente
 
-## O que mudou na v1.2
-
-- Removido Supabase.
-- Adicionado Firebase / Cloud Firestore.
-- Atualização em tempo real usando `onSnapshot`.
-- TV recebe novas chamadas imediatamente, sem polling.
-- Mantido modo demonstração se o Firebase ainda não estiver configurado.
-- Som da TV exige um clique inicial em **ATIVAR SOM DA TV**, por regra do navegador.
-
-## Variáveis usadas na Vercel
-
-Copie os valores da configuração Web do seu projeto Firebase:
-
-```env
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
+```bash
+npm install
+npm run dev
 ```
 
-## Configuração do Firestore
+## Deploy no Vercel
 
-Crie um banco **Cloud Firestore** no Firebase.
+1. Suba a pasta no GitHub.
+2. Importe o repositório no Vercel.
+3. Framework: Vite.
+4. Build command: `npm run build`.
+5. Output: `dist`.
 
-Para o primeiro teste, use as regras que estão no arquivo `firestore.rules`.
+## Firebase (sincronização em tempo real)
 
-> Essas regras deixam a coleção `orders` aberta para leitura/escrita. É adequado apenas para a primeira versão/protótipo. Depois podemos proteger o painel administrativo com autenticação ou PIN e fechar as regras.
+Sem Firebase, a V1 abre em **modo demonstração local** usando localStorage.
 
-## Deploy no GitHub + Vercel
+Para sincronizar notebook, celular do garçom e cliente, crie um projeto Firebase e um banco Firestore. Depois adicione no Vercel as variáveis do arquivo `.env.example`.
 
-1. Suba todo o conteúdo desta pasta no repositório GitHub.
-2. Importe/atualize o projeto na Vercel.
-3. Cadastre as seis variáveis `VITE_FIREBASE_*` em **Settings > Environment Variables**.
-4. Faça um novo deploy.
-5. Abra `/tv` na TV e `/admin` no notebook.
-6. Na TV, clique uma vez em **ATIVAR SOM DA TV**.
-7. No admin, adicione um pedido e clique em **CHAMAR**.
+Coleção usada: `orders`.
 
-## Teste sem Firebase
+### Regras TEMPORÁRIAS apenas para teste
 
-Sem as variáveis, o sistema entra em modo demonstração usando `localStorage`. Admin e TV só sincronizam nesse modo se estiverem no mesmo navegador/computador. Para aparelhos diferentes, configure o Firebase.
+Durante o primeiro teste fechado, você pode usar regras de desenvolvimento. Antes de colocar em produção, configure autenticação e regras seguras.
+
+## Links
+
+- Notebook / Caixa: `https://SEU-DOMINIO/?mode=admin`
+- Garçom: `https://SEU-DOMINIO/?mode=garcom`
+- Cliente: `https://SEU-DOMINIO/?mode=cliente`
+- QR da mesa 12: `https://SEU-DOMINIO/?mode=cliente&mesa=12`
+
+Na próxima versão podem entrar: login/PIN, bebidas, impressão cozinha, fechamento de conta, meios de pagamento e NFC-e.
